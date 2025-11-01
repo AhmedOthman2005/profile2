@@ -1,0 +1,158 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Student;
+class Instructor;
+
+void updateGrade(Student &s, float newGrade);
+
+
+class Student {
+private:
+    string name;
+    int id;
+    float grade;
+    static int studentCount;
+
+public:
+    Student() {
+        name = "Unknown";
+        id = 0;
+        grade = 0.0f;
+        studentCount++;
+    }
+
+    Student(string name, int id, float g) {
+        this->name = name;
+        this->id = id;
+        setGrade(g);
+        studentCount++;
+    }
+
+    virtual ~Student() {
+        cout << "Destructor: Student " << name << " (ID: " << id << ") object destroyed." << endl;
+        studentCount--;
+    }
+
+    virtual void displayInfo() {
+        cout << "--- Student Info ---" << endl;
+        cout << "Name: " << name << endl;
+        cout << "ID: " << id << endl;
+        cout << "Grade: " << grade << endl;
+    }
+
+    void setGrade(float g) {
+        if (g >= 0.0f && g <= 100.0f) {
+            this->grade = g;
+        } else {
+            cout << "Error: Invalid grade (" << g << "). Grade must be between 0 and 100." << endl;
+        }
+    }
+
+    float getGrade() {
+        return grade;
+    }
+
+    static int getStudentCount() {
+        return studentCount;
+    }
+
+    friend void updateGrade(Student &s, float newGrade);
+};
+
+int Student::studentCount = 0;
+
+
+class Instructor {
+private:
+    string name;
+    int instructorId;
+
+public:
+    Instructor() : name("N/A"), instructorId(0) {}
+
+    Instructor(string name, int instructorId) : name(name), instructorId(instructorId) {}
+
+    ~Instructor() {
+        cout << "Destructor: Instructor " << name << " object destroyed." << endl;
+    }
+
+a
+    void displayInstructorInfo() {
+        cout << "--- Instructor Info ---" << endl;
+        cout << "Name: " << name << endl;
+        cout << "Instructor ID: " << instructorId << endl;
+    }
+};
+
+
+class GraduateStudent : public Student {
+private:
+    string researchTopic;
+
+public:
+    GraduateStudent(string name, int id, float g, string topic)
+        : Student(name, id, g)
+    {
+        this->researchTopic = topic;
+    }
+
+    ~GraduateStudent() {
+        cout << "Destructor: GraduateStudent object destroyed." << endl;
+    }
+
+    void displayResearchInfo() {
+        cout << "\n--- Graduate Student Info ---" << endl;
+        Student::displayInfo();
+        cout << "Research Topic: " << researchTopic << endl;
+    }
+};
+
+
+void updateGrade(Student &s, float newGrade) {
+    cout << "\nAttempting grade update via friend function..." << endl;
+    if (newGrade >= 0.0f && newGrade <= 100.0f) {
+        s.grade = newGrade;
+        cout << "Update successful. " << s.name << "'s new grade is: " << s.grade << endl;
+    } else {
+        cout << "Error (Friend): Invalid grade (" << newGrade << ")." << endl;
+    }
+}
+
+
+int main() {
+    cout << "--- Program Start ---" << endl;
+
+    cout << "Initial student count: " << Student::getStudentCount() << endl;
+
+    Student s1("Alice", 101, 88.5f);
+    Instructor prof1("Dr. Elara", 7001);
+    
+    GraduateStudent gs1("Bob", 102, 92.0f, "Machine Learning Models");
+
+    cout << "\nTotal student count after creation: " << Student::getStudentCount() << endl;
+
+    s1.displayInfo();
+    prof1.displayInstructorInfo();
+
+    gs1.displayResearchInfo();
+
+    cout << "\n--- Testing Setters and Validation ---" << endl;
+    cout << "Attempting to set Alice's grade to 105.0 (invalid):" << endl;
+    s1.setGrade(105.0f);
+    
+    cout << "\nAttempting to set Alice's grade to 91.3 (valid):" << endl;
+    s1.setGrade(91.3f);
+    cout << "Alice's new grade (using getGrade()): " << s1.getGrade() << endl;
+
+    cout << "\n--- Testing Friend Function ---" << endl;
+    updateGrade(s1, 95.5f);
+    s1.displayInfo();
+
+    cout << "\n--- Program End ---" << endl;
+    cout << "Objects will now be destroyed in reverse order of creation..." << endl;
+
+    return 0; 
+}
