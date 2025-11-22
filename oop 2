@@ -1,0 +1,114 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Vehicle {
+protected:
+    string brand;
+    int year;
+
+public:
+    Vehicle(string b, int y) : brand(b), year(y) {}
+
+    virtual ~Vehicle() {}
+
+    virtual void displayInfo() = 0;
+
+    void startEngine() {
+        cout << "-> General engine started." << endl;
+    }
+
+    void startEngine(string key) {
+        cout << "-> Engine started using key: " << key << endl;
+    }
+
+    friend void compareYears(Vehicle &v1, Vehicle &v2);
+};
+
+void compareYears(Vehicle &v1, Vehicle &v2) {
+    cout << "\n--- Comparing Model Years ---" << endl;
+    if (v1.year > v2.year) {
+        cout << v1.brand << " is newer than " << v2.brand << "." << endl;
+    } else if (v1.year < v2.year) {
+        cout << v2.brand << " is newer than " << v1.brand << "." << endl;
+    } else {
+        cout << "Both vehicles are from the same year." << endl;
+    }
+    cout << "-----------------------------\n" << endl;
+}
+
+class Car : public Vehicle {
+private:
+    int numberOfDoors;
+
+public:
+    Car(string b, int y, int doors) : Vehicle(b, y), numberOfDoors(doors) {}
+
+    void setNumberOfDoors(int doors) {
+        numberOfDoors = doors;
+    }
+
+    int getNumberOfDoors() const {
+        return numberOfDoors;
+    }
+
+    void displayInfo() override {
+        cout << "[Car Details] Brand: " << brand 
+             << " | Year: " << year 
+             << " | Doors: " << numberOfDoors << endl;
+    }
+};
+
+class Motorcycle : public Vehicle {
+private:
+    bool hasSideCar;
+
+public:
+    Motorcycle(string b, int y, bool sideCar) : Vehicle(b, y), hasSideCar(sideCar) {}
+
+    void setHasSideCar(bool sideCar) {
+        hasSideCar = sideCar;
+    }
+
+    bool getHasSideCar() const {
+        return hasSideCar;
+    }
+
+    void displayInfo() override {
+        string sideCarStatus = hasSideCar ? "Yes" : "No";
+        cout << "[Motorcycle Details] Brand: " << brand 
+             << " | Year: " << year 
+             << " | Has Sidecar: " << sideCarStatus << endl;
+    }
+};
+
+int main() {
+    Car myCar("Toyota", 2020, 0);
+    Motorcycle myBike("Harley", 2022, false);
+
+    cout << "=== OOP Vehicle Management System ===\n" << endl;
+
+    myCar.setNumberOfDoors(4);
+    myBike.setHasSideCar(true);
+
+    cout << "--- Direct Object Calls ---" << endl;
+    myCar.displayInfo();
+    myBike.displayInfo();
+
+    cout << "\n--- Testing Overloading ---" << endl;
+    myCar.startEngine();
+    myCar.startEngine("Smart Key");
+
+    compareYears(myCar, myBike);
+
+    cout << "--- Runtime Polymorphism (Array of Pointers) ---" << endl;
+    Vehicle* vehicles[2];
+    vehicles[0] = &myCar;
+    vehicles[1] = &myBike;
+
+    for (int i = 0; i < 2; i++) {
+        vehicles[i]->displayInfo();
+    }
+
+    return 0;
+}
